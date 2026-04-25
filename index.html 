@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>zkLTC Tracker | LitVM LiteForge</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="css/styles.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+
+    <style>
+        body { font-family: 'JetBrains Mono', monospace; }
+        .glass-card {
+            background: rgba(31, 41, 55, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(75, 85, 99, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-gray-100 min-h-screen">
+
+    <header class="border-b border-gray-800 p-4 bg-slate-900/80 sticky top-0 z-50 backdrop-blur-md">
+        <div class="container mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center font-bold shadow-lg shadow-indigo-500/20">zk</div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tighter">zkLTC <span class="text-indigo-400">Tracker</span></h1>
+                    <p class="text-[10px] text-gray-500 uppercase tracking-widest">LitVM LiteForge Network</p>
+                </div>
+            </div>
+            <div id="connection-status" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-500 bg-red-900/20 text-red-400 border border-red-800/50">
+                DISCONNECTED
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8 space-y-6">
+        
+        <section class="glass-card p-5 rounded-2xl border-indigo-500/30 shadow-2xl">
+            <div class="flex flex-col md:flex-row gap-4 items-end">
+                <div class="flex-1 w-full">
+                    <label class="text-[10px] text-indigo-400 font-black uppercase mb-2 block tracking-widest">
+                        Rastrear Carteira (Modo Leitura / Evento RPC)
+                    </label>
+                    <div class="relative">
+                        <input type="text" id="wallet-input" placeholder="Cole o endereço 0x..." 
+                            class="w-full bg-slate-900 border border-gray-700 rounded-xl px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all border-gray-600">
+                    </div>
+                </div>
+                <button onclick="updateMonitoredWallet()" 
+                    class="w-full md:w-auto bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95 shadow-lg shadow-indigo-600/20">
+                    RASTREAR AGORA
+                </button>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="glass-card p-6 rounded-2xl group hover:border-indigo-500/50 transition-all">
+                <p class="text-gray-500 text-[10px] font-black uppercase mb-2 tracking-widest">Total Supply WzkLTC</p>
+                <h2 id="total-supply" class="text-2xl font-bold text-white truncate">0.00 zkLTC</h2>
+                <div class="h-1 w-12 bg-indigo-600 mt-4 rounded-full"></div>
+            </div>
+            
+            <div class="glass-card p-6 rounded-2xl group hover:border-green-500/50 transition-all">
+                <p class="text-gray-500 text-[10px] font-black uppercase mb-2 tracking-widest">Latest Block</p>
+                <h2 id="latest-block" class="text-2xl font-bold text-white">#0</h2>
+                <div class="h-1 w-12 bg-green-600 mt-4 rounded-full"></div>
+            </div>
+            
+            <div class="glass-card p-6 rounded-2xl group hover:border-yellow-500/50 transition-all">
+                <p class="text-gray-500 text-[10px] font-black uppercase mb-2 tracking-widest">Gas Price</p>
+                <h2 id="gas-price" class="text-2xl font-bold text-yellow-400">0.0000 Gwei</h2>
+                <div class="h-1 w-12 bg-yellow-600 mt-4 rounded-full"></div>
+            </div>
+        </div>
+
+        <section>
+            <h3 class="text-xs font-black text-gray-500 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
+                <span class="w-2 h-2 bg-indigo-500 rounded-full animate-pulse"></span>
+                Official Contracts
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="addresses-body">
+                </div>
+        </section>
+
+        <section class="glass-card rounded-2xl overflow-hidden shadow-2xl">
+            <div class="p-5 border-b border-gray-800 flex justify-between items-center bg-slate-900/50">
+                <h3 class="font-bold text-sm uppercase tracking-widest">Recent Network Activity</h3>
+                <span class="text-[10px] bg-gray-800 px-3 py-1 rounded-full text-gray-400 font-bold" id="last-update">
+                    SYNCING...
+                </span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-slate-950 text-gray-500 text-[10px] uppercase tracking-widest">
+                        <tr>
+                            <th class="p-4 font-black">Transaction Hash</th>
+                            <th class="p-4 font-black">Route (From/To)</th>
+                            <th class="p-4 font-black text-right">Value (zkLTC)</th>
+                            <th class="p-4 font-black text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-body" class="text-xs divide-y divide-gray-800">
+                        <tr>
+                            <td colspan="4" class="p-10 text-center text-gray-600 animate-pulse">
+                                Aguardando dados da LiteForge RPC...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast-container" class="fixed bottom-6 right-6 z-[100] flex flex-col gap-3"></div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

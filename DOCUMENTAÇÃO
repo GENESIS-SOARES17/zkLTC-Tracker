@@ -1,0 +1,90 @@
+Crie um dashboard de monitoramento para rede EVM chamado 'zkLTC Tracker' com as seguintes especificações:
+DADOS DA REDE:
+
+
+Network: LitVM LiteForge (Chain ID: 4441)
+RPC: https://liteforge.rpc.caldera.xyz/http
+Explorer: https://liteforge.explorer.caldera.xyz
+Symbol: zkLTC (18 decimals)
+WzkLTC: 0xdf474006aa807598b616500d146fff661d644138
+UniswapV2Factory: 0x8537b988f57f5c760467144e3906a6b57112001e
+UniswapV2Router: 0xef334fcaa42a17cf8f76627408ee0ce91ebae6e4
+
+
+REQUISITOS TÉCNICOS:
+
+Funciona em modo leitura (sem conectar wallet, mas para ter acesso tem que colocar o numero da carteira para ficar regisrado o evento na blockchain)
+Stack: HTML/CSS/JS vanilla + ethers.js v6 (CDN) + Tailwind (CDN)
+Estrutura: index.html, css/styles.css, js/app.js, assets/
+CONFIG no topo do app.js com: rpcUrl, explorerUrl, contracts, refreshInterval
+Funcionalidades: cards (supply, bloco, gas), tabela de transações recentes, endereços monitorados, toast notifications, polling inteligente com visibilidade
+IDs DOM obrigatórios: connection-status, total-supply, latest-block, gas-price, transactions-body, addresses-body, toast-container
+Tratamento de erros robusto + reconexão automática
+Compatível com Python http.server para dev e deploy estático (Vercel/Netlify)
+Documentação completa em PROJECT_SPEC.md
+Pronto para adaptar a qualquer rede EVM editando apenas CONFIG"
+
+
+zkLTC Tracker é um dashboard de monitoramento em tempo real para a rede LitVM LiteForge (Chain ID: 4441), desenvolvido para funcionar 100% em modo leitura, sem necessidade de conectar carteira ou assinar transações.
+Qual problema resolve?
+Problema
+Solução do zkLTC Tracker
+Usuários novos não sabem se a rede está online
+Badge de conexão em tempo real
+Dificuldade em consultar supply, blocos e gas
+Cards com dados atualizados automaticamente
+Transações recentes difíceis de visualizar
+Tabela com hash, from/to, valor e status
+Endereços importantes dispersos
+Lista curada de contratos oficiais monitorados
+Necessidade de conectar wallet para dados básicos
+Modo leitura via RPC público (zero assinatura)
+Polling manual cansativo
+Auto-refresh a cada 15s com pausa inteligente
+
+
+Para quem é útil?
+🔹 Desenvolvedores: Testar contratos na testnet sem gastar tempo com queries manuais
+🔹 Usuários finais: Acompanhar a rede antes de operar
+🔹 Comunidades: Onboarding de novos membros com dashboard educativo
+🔹 Auditores: Monitorar atividade de contratos específicos
+
+
+Segurança & Privacidade
+✅ Zero conexão de wallet: Nenhuma chave privada é solicitada
+✅ Leitura apenas: Todas as chamadas são eth_call ou getBlock
+✅ Sem backend: Dados vêm direto da RPC pública
+✅ CORS-safe: Funciona via servidor HTTP local ou deploy estático
+
+
+ Funcionalidades Detalhadas
+📊 Cards de Estatísticas
+Card
+Fonte de Dados
+Atualização
+Supply Total
+totalSupply() do contrato WzkLTC (fallback: getBalance)
+15s
+Último Bloco
+getBlockNumber() + getBlock()
+15s
+Gas Price
+getFeeData().gasPrice
+15s
+Status Tracker
+Estado interno + lastUpdate
+Real-time
+📋 Tabela de Transações Recentes
+
+
+Checklist Visual
+Badge verde "Conectado" no topo
+Card Supply mostra número + "zkLTC"
+Card Bloco mostra #123456 + "X min atrás"
+Card Gas mostra "X.XX Gwei"
+Tabela Transações tem ≥1 linha com dados reais
+Clique em hash → copia + toast "Copiado!"
+Relógio Atualizado muda a cada 15s
+
+
+
